@@ -54,3 +54,8 @@ shiny/authentication/config.yml
 
 # Local Posit Assistant settings
 /.posit/assistant/settings.json
+
+# nginx settings
+nginx/default.conf
+nginx/ssl/privkey.pem
+nginx/ssl/fullchain.pem
