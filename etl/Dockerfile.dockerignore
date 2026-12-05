@@ -1,0 +1,6 @@
+**
+!etl/
+!etl/Dockerfile
+!etl/Dockerfile.dockerignore
+!etl/*.R
+!renv.lock
