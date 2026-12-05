@@ -165,13 +165,37 @@ docker compose config --quiet
 make db-up
 make migrate
 make etl-password
-make deploy
+make deploy-app
 make status
 ```
 
 Diese Variante erleichtert die Fehlersuche. `make migrate` und
 `make etl-password` starten die Datenbank nicht selbst. Für eine bereits laufende,
-eingerichtete Datenbank reicht bei reinen App-Änderungen `make deploy`.
+eingerichtete Datenbank reicht bei reinen App-Änderungen `make deploy-app`.
+
+#### Gemeinsames Deployment mit Airflow
+
+`make deploy` in diesem Repository ist der gemeinsame Einstieg für bestehende
+Installationen: beide Konfigurationen prüfen, Shiny bauen, PostgreSQL mit dem
+ETL-Netzwerk-Override starten, Shiny ersetzen und Airflow aktualisieren. Standardmäßig
+liegt Airflow unter `../Serveradministration/airflow`; bei Bedarf
+`make deploy AIRFLOW_DIR=/absoluter/pfad/Serveradministration/airflow` verwenden.
+Der bestehende Compose-Projektname ist `klimahistoriede` (`KLIMA_PROJECT`).
+
+Beide Stacks müssen eingerichtet sein, Airflows `.env` und die versionierten
+Airflow-/ETL-Images bereits existieren. Es erfolgen keine Git-Pulls, Migrationen,
+Passwortänderungen oder ETL-Image-Builds. Vorher laufende Airflow-Tasks auslaufen
+lassen. Die Datenbank kann kurz neu erstellt werden; ihr Datenvolume bleibt erhalten.
+Host-Nginx wird nicht verändert. `make check` prüft nur die Konfigurationen.
+Airflows Projektname kommt aus seiner eigenen `.env` beziehungsweise dem Default
+`hobby-airflow`; Klimahistories Projektname wird nicht an Airflow weitergereicht.
+
+`make deploy-app` ist der bisherige reine App-Ablauf. `make install` verwendet
+weiterhin diesen App-Ablauf und initialisiert Airflow nicht. Auch `make db-up`
+verwendet den Netzwerk-Override ausdrücklich. Direkte Compose-Aufrufe zum
+Neuerstellen der DB müssen ebenfalls beide Dateien verwenden; siehe
+Serveradministration/airflow/KLIMAHISTORIE.md. Die übrigen Make-Compose-Ziele benötigen
+jetzt ebenfalls das Nachbarrepo mit der Netzwerk-Erweiterung.
 
 #### Codeupdate ohne neue Migrationen
 
@@ -212,7 +236,7 @@ Schemaänderungen ein Wartungsfenster einplanen und die App vorher mit
 `docker compose stop shiny-app` stoppen. Bereits angewendete Migrationen nicht
 ändern oder umbenennen. Ein fehlgeschlagenes Deployment rollt Migrationen nicht zurück.
 
-`make deploy` baut das App-Image (bei unverändertem Code aus dem Build-Cache)
+`make deploy-app` baut das App-Image (bei unverändertem Code aus dem Build-Cache)
 und ersetzt nur den App-Container. PostgreSQL und sein Datenvolume bleiben
 unverändert. Bestehende Shiny-Sitzungen werden unterbrochen. `make help` zeigt
 alle Ziele. Installationsschritte laufen auch mit `make -j` in fester Reihenfolge;
