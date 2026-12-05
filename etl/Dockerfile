@@ -15,8 +15,19 @@ ENV RENV_CONFIG_CACHE_ENABLED=false \
 
 WORKDIR /build
 COPY renv.lock ./renv.lock
-RUN Rscript --vanilla -e "install.packages('renv')" \
-    && Rscript --vanilla -e "renv::restore(lockfile = 'renv.lock', prompt = FALSE)"
+RUN mkdir -p /opt/library \
+    && Rscript --vanilla -e "\
+      options(repos = c(CRAN = 'https://cloud.r-project.org')); \
+      install.packages('renv'); \
+      renv::restore( \
+        lockfile = 'renv.lock', \
+        library = '/opt/library', \
+        packages = c( \
+          'DBI', 'RPostgres', 'dbx', 'rdwd', \
+          'dplyr', 'tibble', 'lubridate', 'curl' \
+        ), \
+        prompt = FALSE \
+      )"
 
 FROM ${R_IMAGE} AS runtime
 ENV TZ=Europe/Berlin \
@@ -37,6 +48,9 @@ RUN sed -i 's|http://|https://|g' /etc/apt/sources.list.d/ubuntu.sources \
 WORKDIR /app
 COPY --from=packages /opt/library /opt/library
 COPY etl/ ./etl/
+
+RUN mkdir -p /app/DWDdata \
+    && chown 10002:10002 /app/DWDdata
 
 USER 10002:10002
 ENTRYPOINT ["Rscript", "--vanilla", "etl/run_etl.R"]
