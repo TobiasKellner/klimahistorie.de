@@ -27,6 +27,7 @@ testthat::test_that("the composed app has unique IDs and no legacy scripts", {
     html
   ))
   testthat::expect_match(html, "app-logo", fixed = TRUE)
+  testthat::expect_match(html, "initializeReconnect", fixed = TRUE)
 })
 
 testthat::test_that("UTF-8 UI labels survive a non-UTF-8 locale", {

@@ -37,7 +37,12 @@ app_ui <- function(app_dir = ".") {
             )
           ),
           shiny::includeCSS(file.path(app_dir, "www", "custom.css")),
-          shiny::includeScript(file.path(app_dir, "www", "sidebar-tooltips.js"))
+          shiny::includeScript(file.path(
+            app_dir,
+            "www",
+            "sidebar-tooltips.js"
+          )),
+          shiny::includeScript(file.path(app_dir, "www", "reconnect.js"))
         ),
         sidebar = navigation_sidebar_ui(navigation)
       ),
