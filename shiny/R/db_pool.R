@@ -71,6 +71,8 @@ database_pool_create <- function(
       onCreate = function(connection) {
         DBI::dbExecute(connection, "SET default_transaction_read_only = on")
         DBI::dbExecute(connection, "SET statement_timeout = '15s'")
+        # Avoid JIT compilation overhead for short interactive queries in this connection only.
+        DBI::dbExecute(connection, "SET jit = off")
       }
     ),
     error = function(e) {

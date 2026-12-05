@@ -63,6 +63,51 @@ testthat::test_that("pool construction uses constrained connections and safe err
   )
 })
 
+testthat::test_that("each pool connection is read-only, time-limited and has JIT disabled", {
+  calls <- list()
+  testthat::local_mocked_bindings(
+    dbExecute = function(conn, statement, ...) {
+      calls[[length(calls) + 1L]] <<- list(connection = conn, sql = statement)
+      invisible(0L)
+    },
+    .package = "DBI"
+  )
+  args <- app_functions$database_pool_create(
+    list(
+      host = "postgres",
+      port = 5432L,
+      dbname = "klimahistorie",
+      user = "climate_reader",
+      password_file = "unused",
+      sslmode = "prefer"
+    ),
+    create = function(...) list(...),
+    driver = function() "driver",
+    read_password = function(path) "test-password"
+  )
+  connections <- list(new.env(), new.env())
+  for (connection in connections) {
+    args$onCreate(connection)
+  }
+  testthat::expect_identical(
+    vapply(calls, function(call) call$sql, character(1)),
+    rep(
+      c(
+        "SET default_transaction_read_only = on",
+        "SET statement_timeout = '15s'",
+        "SET jit = off"
+      ),
+      2L
+    )
+  )
+  for (i in seq_along(calls)) {
+    testthat::expect_identical(
+      calls[[i]]$connection,
+      connections[[ceiling(i / 3)]]
+    )
+  }
+})
+
 testthat::test_that("one pool is shared and closed at application shutdown only", {
   created <- 0L
   closed <- 0L
