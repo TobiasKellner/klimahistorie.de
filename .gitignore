@@ -59,3 +59,7 @@ shiny/authentication/config.yml
 nginx/default.conf
 nginx/ssl/privkey.pem
 nginx/ssl/fullchain.pem
+
+# Import log data
+Import_climate_data.log
+Import_station_table.log
