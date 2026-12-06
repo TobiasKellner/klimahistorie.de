@@ -3,7 +3,9 @@ daily_history_data <- function(
   station,
   date,
   variable,
-  query = database_query
+  query = database_query,
+  include_current = FALSE,
+  today = Sys.Date()
 ) {
   if (
     length(station) != 1L ||
@@ -22,6 +24,20 @@ daily_history_data <- function(
   ) {
     stop("Ungültige Klimavariable.", call. = FALSE)
   }
+  if (
+    !is.logical(include_current) ||
+      length(include_current) != 1L ||
+      is.na(include_current)
+  ) {
+    stop("Ungültige Auswahl für das laufende Jahr.", call. = FALSE)
+  }
+  if (
+    !inherits(today, "Date") ||
+      length(today) != 1L ||
+      !is.finite(as.numeric(today))
+  ) {
+    stop("Ungültiges Bezugsdatum.", call. = FALSE)
+  }
   empty <- data.frame(
     date = as.Date(character()),
     year = integer(),
@@ -30,17 +46,27 @@ daily_history_data <- function(
   if (is.null(db_pool)) {
     return(empty)
   }
+  cutoff <- if (include_current) {
+    today
+  } else {
+    as.Date(paste0(format(today, "%Y"), "-01-01")) - 1L
+  }
   column <- variables$column[match(variable, variables$name)]
   sql <- paste(
     'SELECT "MESS_DATUM" AS date,',
     sprintf('NULLIF("%s", -999) AS value', column),
     'FROM public."Tagesdaten" WHERE "STATIONS_ID" = $1',
-    'AND substring("MESS_DATUM", 5, 4) = $2::text ORDER BY "MESS_DATUM"'
+    'AND substring("MESS_DATUM", 5, 4) = $2::text',
+    'AND "MESS_DATUM" <= $3::text ORDER BY "MESS_DATUM"'
   )
   data <- trends_query(
     db_pool,
     sql,
-    params = list(as.integer(station), format(date, "%m%d")),
+    params = list(
+      as.integer(station),
+      format(date, "%m%d"),
+      format(cutoff, "%Y%m%d")
+    ),
     query = query
   )
   if (!nrow(data)) {

@@ -6,8 +6,9 @@ testthat::test_that("day history selects month and day across years and removes 
       "11",
       as.Date("2024-02-29"),
       variable$name,
+      today = as.Date("2025-01-01"),
       query = function(pool, sql, params) {
-        testthat::expect_identical(params, list(11L, "0229"))
+        testthat::expect_identical(params, list(11L, "0229", "20241231"))
         testthat::expect_match(
           sql,
           paste0('NULLIF("', variable$column, '", -999)'),
@@ -57,6 +58,59 @@ testthat::test_that("day history selects month and day across years and removes 
   )
 })
 
+testthat::test_that("history current-year selection binds a cutoff no later than today", {
+  for (include_current in c(FALSE, TRUE)) {
+    app_functions$daily_history_data(
+      "fake",
+      "11",
+      as.Date("2026-12-31"),
+      "Lufttemperatur",
+      include_current = include_current,
+      today = as.Date("2026-12-06"),
+      query = function(pool, sql, params) {
+        testthat::expect_match(sql, '"MESS_DATUM" <= $3::text', fixed = TRUE)
+        testthat::expect_identical(
+          params,
+          list(11L, "1231", if (include_current) "20261206" else "20251231")
+        )
+        data.frame()
+      }
+    )
+  }
+  for (invalid in list(NA, "TRUE", logical(), c(TRUE, FALSE))) {
+    testthat::expect_error(
+      app_functions$daily_history_data(
+        NULL,
+        "11",
+        as.Date("2026-01-01"),
+        "Lufttemperatur",
+        include_current = invalid
+      ),
+      "laufende Jahr"
+    )
+  }
+  testthat::expect_error(
+    app_functions$daily_history_data(
+      NULL,
+      "11",
+      as.Date("2026-01-01"),
+      "Lufttemperatur",
+      today = as.Date(NA)
+    ),
+    "Bezugsdatum"
+  )
+})
+
+testthat::test_that("history UI exposes the current-year switch disabled by default", {
+  html <- as.character(app_functions$mod_daily_history_ui("history"))
+  testthat::expect_match(html, 'id="history-include_current"', fixed = TRUE)
+  testthat::expect_match(html, "Laufendes Jahr einbeziehen", fixed = TRUE)
+  testthat::expect_false(grepl(
+    'id="history-include_current"[^>]*checked',
+    html
+  ))
+})
+
 testthat::test_that("history ordering is deterministic and average uses valid daily readings", {
   values <- data.frame(
     date = as.Date(c("2022-01-01", "2020-01-01", "2021-01-01", "2023-01-01")),
@@ -88,8 +142,8 @@ testthat::test_that("history module renders filters, handles empty data and reda
     app_functions$mod_daily_history_server,
     args = list(
       stations = function(pool) c("<Station>" = "11"),
-      daily = function(pool, station, date, variable) {
-        requested <<- list(station, date, variable)
+      daily = function(pool, station, date, variable, include_current) {
+        requested <<- list(station, date, variable, include_current)
         if (variable == "Schneehoehe") {
           stop("password=secret")
         }
@@ -114,8 +168,13 @@ testthat::test_that("history module renders filters, handles empty data and reda
       testthat::expect_true(nzchar(output$plot))
       testthat::expect_identical(
         requested,
-        list("11", as.Date("2026-01-01"), "Lufttemperatur")
+        list("11", as.Date("2026-01-01"), "Lufttemperatur", FALSE)
       )
+      testthat::expect_match(output$description$html, "Vorjahres", fixed = TRUE)
+      session$setInputs(include_current = TRUE)
+      testthat::expect_true(nzchar(output$plot))
+      testthat::expect_identical(requested[[4]], TRUE)
+      testthat::expect_match(output$description$html, "bis heute", fixed = TRUE)
       testthat::expect_match(
         output$description$html,
         "&lt;Station&gt;",

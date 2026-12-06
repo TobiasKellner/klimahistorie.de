@@ -20,12 +20,17 @@ mod_daily_history_ui <- function(id) {
         weekstart = 1
       ),
       shiny::helpText(
-        "Tag und Monat werden über alle verfügbaren Jahre verglichen."
+        "Tag und Monat werden über die verfügbaren Jahre verglichen."
       ),
       shiny::selectInput(
         ns("variable"),
         "Variable",
         choices = app_variable_choices()
+      ),
+      bslib::input_switch(
+        ns("include_current"),
+        "Laufendes Jahr einbeziehen",
+        value = FALSE
       ),
       bslib::input_switch(
         ns("average"),
@@ -74,7 +79,13 @@ mod_daily_history_server <- function(
       ))
       shiny::req(input$station %in% choices(), input$date, input$variable)
       tryCatch(
-        daily(db_pool, input$station, input$date, input$variable),
+        daily(
+          db_pool,
+          input$station,
+          input$date,
+          input$variable,
+          include_current = isTRUE(input$include_current)
+        ),
         error = function(e) {
           shiny::validate(shiny::need(
             FALSE,
@@ -96,7 +107,12 @@ mod_daily_history_server <- function(
         shiny::strong(station_label()),
         " für den ",
         shiny::strong(format(input$date, "%d.%m.")),
-        " in allen verfügbaren Jahren. Die Durchschnittslinie zeigt das Mittel der gültigen Tageswerte."
+        if (isTRUE(input$include_current)) {
+          " in allen verfügbaren Jahren bis heute."
+        } else {
+          " in allen verfügbaren Jahren bis einschließlich des Vorjahres."
+        },
+        " Die Durchschnittslinie zeigt das Mittel der gültigen Tageswerte."
       )
     })
     output$plot <- plotly::renderPlotly({
@@ -116,6 +132,10 @@ mod_daily_history_server <- function(
         tooltip = "text"
       )
     })
-    shiny::reactive(list(station = input$station, date = input$date))
+    shiny::reactive(list(
+      station = input$station,
+      date = input$date,
+      include_current = isTRUE(input$include_current)
+    ))
   })
 }

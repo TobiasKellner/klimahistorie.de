@@ -7,7 +7,11 @@ testthat::test_that("each module returns its reactive filter state", {
     ),
     daily_values = list(station = "Berlin", date = as.Date("2026-11-06")),
     year_comparison = list(station = "Berlin", years = "2024,2023"),
-    daily_history = list(station = "Berlin", date = as.Date("2026-11-06")),
+    daily_history = list(
+      station = "Berlin",
+      date = as.Date("2026-11-06"),
+      include_current = FALSE
+    ),
     records = list(station = "Berlin", record_type = "Minimum"),
     thresholds = list(
       station = "Berlin",

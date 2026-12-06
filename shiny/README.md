@@ -8,8 +8,10 @@ DWD-Fehlwertcode `-999` werden als „Nicht verfügbar“ dargestellt. „Statio
 eine interaktive Karte aller aktiven Temperaturstationen. „Jahresvergleich“ vergleicht
 Tagesverläufe ausgewählter Jahre mit allen verfügbaren Jahren als Hintergrund;
 optional erscheint das Mittel je Kalendertag (einschließlich 29. Februar).
-„Tageshistorie“ zeigt die Messwerte eines Kalendertags über alle verfügbaren Jahre,
-mit optionalem Mittelwert und absteigender Sortierung nach Messwert.
+„Tageshistorie“ zeigt die Messwerte eines Kalendertags über die verfügbaren Jahre,
+mit optionalem Mittelwert und absteigender Sortierung nach Messwert. Das laufende
+Jahr ist standardmäßig ausgeschlossen und kann per Schalter bis zum heutigen Tag
+einbezogen werden; der Mittelwert berücksichtigt die angezeigten Messwerte.
 „Klimarekorde“ zeigt neun Maxima oder Minima aus den verfügbaren Tagesmessungen;
 bei Gleichstand wird das früheste Datum angezeigt. „Tage über & unter“ zählt
 jährlich gültige Tageswerte auf oder über bzw. auf oder unter einer wählbaren
