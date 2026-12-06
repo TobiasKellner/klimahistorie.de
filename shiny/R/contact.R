@@ -6,7 +6,12 @@ contact_card_ui <- function(
   overlay = FALSE,
   image_ratio = "1672 / 941"
 ) {
-  image_tag <- shiny::tags$img(src = image, alt = title, class = image_class)
+  image_tag <- shiny::tags$img(
+    src = image,
+    alt = title,
+    class = image_class,
+    decoding = "async"
+  )
   htmltools::tagAppendAttributes(
     bslib::card(
       if (overlay) {
@@ -45,7 +50,7 @@ contact_modal_ui <- function() {
           fill = FALSE,
           contact_card_ui(
             "Datenanalyse, Visualisierung & statistische Berechnungen",
-            "image_data_analysis.png",
+            "image_data_analysis.313e94577c86.webp",
             paste0(
               "Sie möchten den Umsatz Ihres Unternehmens über die letzten Jahre, ",
               "inklusive der Untergliederung in verschiedene Geschäftsbereiche, ",
@@ -56,7 +61,7 @@ contact_modal_ui <- function() {
           ),
           contact_card_ui(
             "Berichte & Reportings (Web-Anwendungen, Dashboards, PDF, Word, HTML)",
-            "image_reporting.png",
+            "image_reporting.308a2e285fbb.webp",
             paste0(
               "Sie möchten Analysen von Verkaufszahlen, Marktsegmenten sowie Kundenverhalten erstellen ",
               "und diese Daten in einem interaktiven Dashboard zusammenführen, ",
@@ -67,7 +72,7 @@ contact_modal_ui <- function() {
           ),
           contact_card_ui(
             "Automatisierung von Datenprozessen & skalierbare Datenoperationen",
-            "image_automatization.png",
+            "image_automatization.513e568a0879.webp",
             paste0(
               "Sie möchten eine große Anzahl an ",
               "Dokumenten, bspw. Rechnungen oder Berichte im PDF-Format, ",
@@ -78,7 +83,7 @@ contact_modal_ui <- function() {
           ),
           contact_card_ui(
             "Beratung bei komplexen Datenprojekten & Unterstützung bei datenbasierten Entscheidungsprozessen",
-            "image_consulting.png",
+            "image_consulting.a10137b1962b.webp",
             paste0(
               "Sie möchten Daten aus verschiedenen Quellen verbinden und durch die Zusammenführung in einer Web-App ",
               "Prozesse digitalisieren und Arbeitsaufwand senken."

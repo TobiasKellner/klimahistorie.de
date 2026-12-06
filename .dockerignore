@@ -14,4 +14,5 @@
 !shiny/www/*.css
 !shiny/www/*.js
 !shiny/www/*.png
+!shiny/www/*.webp
 !shiny/www/*.jpg

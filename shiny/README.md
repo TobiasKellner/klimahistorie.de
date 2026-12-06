@@ -198,6 +198,23 @@ Regeln einschließlich fehlender Werte zuerst definieren, dann implementieren.
 
 ## Kontaktformular: IONOS SMTP
 
+Die vier Werbekarten laden WebP-Bilder mit unveränderter Auflösung (1672 × 941)
+statt der größeren PNG-Originale. Die Originale bleiben unter `www/` erhalten.
+Die ersten zwölf Zeichen der SHA-256-Prüfsumme stehen im WebP-Dateinamen;
+geänderte Bildinhalte erhalten dadurch eine neue URL statt veralteter Browsercaches.
+Bei einem Bildaustausch die WebP-Datei mit ImageMagick neu erzeugen:
+
+```bash
+convert shiny/www/image_reporting.png -strip -quality 82 image_reporting.webp
+sha256sum image_reporting.webp
+```
+
+Die WebP-Datei anschließend als `www/image_reporting.<hash12>.webp` ablegen und
+die Referenzen in `R/contact.R` sowie `tests/testthat/test-contact.R` aktualisieren.
+WebP-Dateien sind im Docker-Build-Kontext freigegeben; die App muss danach neu
+gebaut und deployt werden. Der Kontaktdialog ist auf großen Bildschirmen 900 px
+breit, auf kleinen Bildschirmen bleibt das responsive Layout erhalten.
+
 Der Versand nutzt `curl::send_mail()` mit festem Absender und Empfänger.
 Die Besucheradresse wird ausschließlich als `Reply-To` gesetzt. Betreff und
 Nachricht werden als UTF-8-MIME kodiert. Es gibt keine Marketing-Kontaktliste,

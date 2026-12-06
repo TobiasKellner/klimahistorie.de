@@ -57,6 +57,11 @@
 
 .contact-image-cover { object-fit: cover; }
 
+/* Slightly larger cards without changing the image aspect ratio or mobile layout. */
+@media (min-width: 992px) {
+  .contact-modal .modal-dialog { max-width: 900px; }
+}
+
 .contact-modal .modal-content {
   max-height: calc(100dvh - 3.5rem);
 }

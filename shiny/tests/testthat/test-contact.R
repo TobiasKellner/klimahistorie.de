@@ -12,18 +12,24 @@ testthat::test_that("the sidebar contains a contact action button", {
 testthat::test_that("the contact modal includes advertising images without a mailto link", {
   html <- htmltools::renderTags(app_functions$contact_modal_ui())$html
   for (image in c(
-    "image_data_analysis.png",
-    "image_reporting.png",
-    "image_automatization.png",
-    "image_consulting.png"
+    "image_data_analysis.313e94577c86.webp",
+    "image_reporting.308a2e285fbb.webp",
+    "image_automatization.513e568a0879.webp",
+    "image_consulting.a10137b1962b.webp"
   )) {
     testthat::expect_match(html, image, fixed = TRUE)
     testthat::expect_true(file.exists(file.path(app_dir, "www", image)))
+    original <- sub("\\.[a-f0-9]{12}\\.webp$", ".png", image)
+    testthat::expect_true(file.exists(file.path(app_dir, "www", original)))
+    testthat::expect_lt(
+      file.size(file.path(app_dir, "www", image)),
+      file.size(file.path(app_dir, "www", original)) / 4
+    )
   }
   testthat::expect_false(grepl("mailto:", html, fixed = TRUE))
   testthat::expect_match(
     html,
-    'src="image_data_analysis.png" alt="Datenanalyse, Visualisierung &amp; statistische Berechnungen" class="contact-image contact-image-cover"',
+    'src="image_data_analysis.313e94577c86.webp" alt="Datenanalyse, Visualisierung &amp; statistische Berechnungen" class="contact-image contact-image-cover" decoding="async"',
     fixed = TRUE
   )
   testthat::expect_match(html, "Abbrechen", fixed = TRUE)
