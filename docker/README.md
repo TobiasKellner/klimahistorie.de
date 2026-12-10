@@ -69,8 +69,34 @@ stammen aus dem projektweiten Lockfile. `renv` wird beim Build in Version 1.2.4
 installiert; beim Start werden keine Pakete heruntergeladen.
 Der renv-Cache ist beim Build deaktiviert, damit die kopierte Bibliothek keine
 Symlinks auf einen außerhalb des Images liegenden Cache enthält.
-Der Sass-Dateicache ist beim Start deaktiviert, damit das schreibgeschützte
-Home-Verzeichnis nicht als Cache verwendet wird. `/tmp` muss für R beschreibbar sein.
+Der Sass-Dateicache liegt beim Start unter `file.path(tempdir(), "sass-cache")`.
+Damit bleibt das Home-Verzeichnis schreibgeschützt, während identische
+Theme-Kompilierungen ihre Ergebnisse im R-Prozess wiederverwenden. `/tmp` muss
+für R beschreibbar sein. Den Sass-Cache nicht deaktivieren: Wiederholte
+Startseitenaufrufe (auch durch den Healthcheck) können sonst jeweils neue
+`bslib-*`-Verzeichnisse erzeugen und die Container-Schicht stark vergrößern.
+Cachedateien nicht während laufender Shiny-Sitzungen löschen.
+
+Nach einem Image-Build prüft der isolierte Regressionstest wiederholte HTTP-GETs:
+
+```bash
+bash docker/tests/test-sass-cache.sh klimahistorie:local
+```
+
+Der Test veröffentlicht keine Ports, verwendet keine Datenbank oder Secrets und
+entfernt seinen eigenen Testcontainer beim Beenden. Nach Aufwärmen müssen die
+Anzahl der bslib-Verzeichnisse und der Cachedateien bei 30 identischen
+Startseitenaufrufen konstant bleiben. Das ersetzt keinen Browser-/Interaktionstest
+oder die Beobachtung des Dateiwachstums im produktiven Betrieb.
+
+Lokaler Vergleich am 10.12.2026 mit Shiny 1.14.0, bslib 0.12.0 und Sass 0.4.10:
+Das bisherige Image ohne Cache wuchs während 30 GETs von 6 auf 51
+bslib-Verzeichnisse. Das Testimage mit korrigiertem Startskript blieb nach dem
+Aufwärmen bei 2 Verzeichnissen und 7 Cachedateien (387942 Bytes), vor und nach
+30 GETs. Die genaue Anzahl neuer Verzeichnisse pro GET ist damit nicht auf eins
+festgelegt; der Vergleich bestätigt das Wachstum ohne Cache und die Wiederverwendung
+mit Cache. Beide Tests liefen ohne Datenbankzugang in separaten Containern.
+Browserinteraktionen und der VPS-Betrieb sind damit noch nicht geprüft.
 
 Nach bewusstem Aktualisieren des Projekt-Lockfiles aus der Projektwurzel in R:
 

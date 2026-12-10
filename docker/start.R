@@ -11,7 +11,7 @@ if (
 options(
   shiny.host = "0.0.0.0",
   shiny.port = as.integer(port),
-  sass.cache = FALSE
+  sass.cache = file.path(tempdir(), "sass-cache")
 )
 shiny::runApp(
   "/app",
